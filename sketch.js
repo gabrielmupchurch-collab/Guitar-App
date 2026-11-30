@@ -216,6 +216,34 @@ function draw() {
     }
   }
 
+  if (selectedRootNoteIndex >= 0 && selectedScaleTypeIndex === 1) {
+    fill(255);
+    stroke(23,25,58);
+    strokeWeight(2);
+    const minorScaleIntervals = [-13,-11,-10,-8,-6,-4,-3,-1,1,2,4,6,8,9,11,13,14,16,18,20,21,23,25,26,28];
+    for (const row of [
+      { y: 151, fretOffset: 0 },
+      { y: 212, fretOffset: -5 },
+      { y: 274, fretOffset: -10 },
+      { y: 335, fretOffset: -15 },
+      { y: 396, fretOffset: -19 },
+      { y: 458, fretOffset: -24 },
+    ]) {
+      for (const interval of minorScaleIntervals) {
+        const fretPositionIndex = interval + selectedRootNoteIndex + row.fretOffset;
+        if (fretPositionIndex < 0 || fretPositionIndex + 1 >= fretPositions.length) {
+          continue;
+        }
+        const intervalCenterX =
+          (fretPositions[fretPositionIndex] + fretPositions[fretPositionIndex + 1]) / 2;
+        const semitone = (interval % 12 + 12) % 12;
+        fill(255);
+        ellipse(intervalCenterX, row.y, 20, 20);
+      }
+    }
+  }
+
+
   // draw scale selection header
   noStroke();
   fill(255);
