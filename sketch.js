@@ -220,7 +220,7 @@ function draw() {
     fill(255);
     stroke(23,25,58);
     strokeWeight(2);
-    const minorScaleIntervals = [-13,-11,-10,-8,-6,-4,-3,-1,1,2,4,6,8,9,11,13,14,16,18,20,21,23,25,26,28];
+    const minorScaleIntervals = [-8,-6,-5,-3,-1,1,2,4,6,7,9,11,13,14,16,18,19,21,23,25,26,28,30,31,33];
     for (const row of [
       { y: 151, fretOffset: 0 },
       { y: 212, fretOffset: -5 },
