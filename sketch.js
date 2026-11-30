@@ -32,7 +32,7 @@ function fretAtX(x) {
 }
 
 async function setup() {
-  createCanvas(900, 600);
+  createCanvas(900, 650);
   // Load the neck image before drawing, and use the low E sample as the source for every string.
   GuitarNeck = await loadImage("Images/guitar-neck.png");
   GuitarNut = await loadImage("Images/GuitarNut.PNG");
@@ -111,9 +111,10 @@ function draw() {
   background(140,170,190);
   //load logo image in the top center
   image(Logo, 300,-40,300,200)
+
   // Rotate the vertical neck image so its frets and string paths appear horizontal.
     push(); 
-    translate(width / 2, height / 2); 
+    translate(width / 2, (height-50)/ 2); 
     rotate(-HALF_PI); 
     imageMode(CENTER); 
     image(GuitarNeck, 0, 0,350,900,);
@@ -135,4 +136,53 @@ function draw() {
       }
     }
 
+  // draw buttons to select root note
+  noStroke();
+  fill(255);
+  const scaleLabelWidth = 150;
+  const scaleLabelHeight = 32;
+  rect(
+    (width - scaleLabelWidth) / 2,
+    483,
+    scaleLabelWidth,
+    scaleLabelHeight,
+    8
+  );
+  fill(23,25,58);
+  textSize(16);
+  textAlign(CENTER, CENTER);
+  text("Select Scale:", width / 2, 500);
+
+  fill(255);
+  const rectangleWidth = 50;
+  const rectangleHeight = 35;
+  const cellWidth = width / 12;
+  const noteLabels = ["E", "F", "F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#"];
+  textSize(16);
+  textAlign(CENTER, CENTER);
+  for (let i = 0; i < 12; i++) {
+    const x = i * cellWidth + (cellWidth - rectangleWidth) / 2;
+    rect(x, 530, rectangleWidth, rectangleHeight, 8);
+    fill(23,25,58);
+    text(noteLabels[i], x + rectangleWidth / 2, 530 + rectangleHeight / 2);
+    fill(255);
+  }
+
+  const scaleTypes = ["Major", "Minor", "Major Pentatonic", "Minor Pentatonic"];
+  const scaleCellWidth = width / scaleTypes.length;
+  const scaleButtonWidth = 200;
+  for (let i = 0; i < scaleTypes.length; i++) {
+    const x = i * scaleCellWidth + (scaleCellWidth - scaleButtonWidth) / 2;
+    rect(x, 580, scaleButtonWidth, rectangleHeight, 8);
+    fill(23,25,58);
+    text(scaleTypes[i], x + scaleButtonWidth / 2, 580 + rectangleHeight / 2);
+    fill(255);
+  }
+
+  // Show the pointer position in canvas coordinates.
+  noStroke();
+  fill(255);
+  textSize(16);
+  textAlign(LEFT, BASELINE);
+  text(`x: ${Math.round(mouseX)}, y: ${Math.round(mouseY)}`, 12, 24);
 }
