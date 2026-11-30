@@ -13,6 +13,24 @@ const rootNoteButtonWidth = 50;
 const rootNoteButtonHeight = 35;
 const scaleButtonY = 580;
 const scaleButtonWidth = 275;
+const noteLabelsColors = [
+  [255],
+  [209,117,102],
+  [235,171,122],
+  [235,206,122],
+  [167,235,122],
+  [122,193,235],
+  [180,147,230],
+];
+const majorScaleDegreeBySemitone = {
+  11: 0,
+  1: 1,
+  3: 2,
+  4: 3,
+  6: 4,
+  8: 5,
+  10: 6,
+};
 // The active string index while dragging; -1 means no string is currently grabbed.
 let grabbedString = -1;
 let selectedRootNoteIndex = -1;
@@ -191,6 +209,8 @@ function draw() {
         }
         const intervalCenterX =
           (fretPositions[fretPositionIndex] + fretPositions[fretPositionIndex + 1]) / 2;
+        const semitone = (interval % 12 + 12) % 12;
+        fill(...noteLabelsColors[majorScaleDegreeBySemitone[semitone]]);
         ellipse(intervalCenterX, row.y, 20, 20);
       }
     }
@@ -255,15 +275,6 @@ function draw() {
 
   // Draw key for color coded notes
   const noteLabelsTypes = ["Tonic", "Supertonic", "Mediant", "Subdominant", "Dominant", "Submediant", "Subtonic"];
-  const noteLabelsColors = [
-    [255],
-    [209,117,102],
-    [235,171,122],
-    [235,206,122],
-    [167,235,122],
-    [122,193,235],
-    [180,147,230],
-  ];
   const noteLabelsCellWidth = width / noteLabelsColors.length;
   const noteLabelsButtonWidth = 100;
   for (let i = 0; i < noteLabelsColors.length; i++) {
