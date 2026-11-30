@@ -32,7 +32,7 @@ function fretAtX(x) {
 }
 
 async function setup() {
-  createCanvas(900, 650);
+  createCanvas(900, 670);
   // Load the neck image before drawing, and use the low E sample as the source for every string.
   GuitarNeck = await loadImage("Images/guitar-neck.png");
   GuitarNut = await loadImage("Images/GuitarNut.PNG");
@@ -114,7 +114,7 @@ function draw() {
 
   // Rotate the vertical neck image so its frets and string paths appear horizontal.
     push(); 
-    translate(width / 2, (height-50)/ 2); 
+    translate(width / 2, (height - 70) / 2);
     rotate(-HALF_PI); 
     imageMode(CENTER); 
     image(GuitarNeck, 0, 0,350,900,);
@@ -157,29 +157,51 @@ function draw() {
   const rectangleWidth = 50;
   const rectangleHeight = 35;
   const cellWidth = width / 12;
-  const noteLabels = ["E", "F", "F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#"];
+  const rootNotes = ["E", "F", "F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#"];
   textSize(16);
   textAlign(CENTER, CENTER);
   for (let i = 0; i < 12; i++) {
     const x = i * cellWidth + (cellWidth - rectangleWidth) / 2;
     rect(x, 530, rectangleWidth, rectangleHeight, 8);
-    fill(23,25,58);
-    text(noteLabels[i], x + rectangleWidth / 2, 530 + rectangleHeight / 2);
+    fill(156,69,50);
+    text(rootNotes[i], x + rectangleWidth / 2, 530 + rectangleHeight / 2);
     fill(255);
   }
   //draw scale type selection buttons
-  const scaleTypes = ["Major", "Minor", "Major Pentatonic", "Minor Pentatonic"];
+  const scaleTypes = ["Major", "Minor"];
   const scaleCellWidth = width / scaleTypes.length;
-  const scaleButtonWidth = 200;
+  const scaleButtonWidth = 275;
   for (let i = 0; i < scaleTypes.length; i++) {
     const x = i * scaleCellWidth + (scaleCellWidth - scaleButtonWidth) / 2;
     rect(x, 580, scaleButtonWidth, rectangleHeight, 8);
-    fill(23,25,58);
+    fill(156,69,50);
     text(scaleTypes[i], x + scaleButtonWidth / 2, 580 + rectangleHeight / 2);
     fill(255);
   }
 
-  // Show the pointer position in canvas coordinates.
+  // Draw key for color coded notes
+  const noteLabelsTypes = ["Tonic", "Supertonic", "Mediant", "Subdominant", "Dominant", "Submediant", "Subtonic"];
+  const noteLabelsColors = [
+    [255],
+    [209,117,102],
+    [235,171,122],
+    [235,206,122],
+    [167,235,122],
+    [122,193,235],
+    [180,147,230],
+  ];
+  const noteLabelsCellWidth = width / noteLabelsColors.length;
+  const noteLabelsButtonWidth = 100;
+  for (let i = 0; i < noteLabelsColors.length; i++) {
+    const x = i * noteLabelsCellWidth + (noteLabelsCellWidth - noteLabelsButtonWidth) / 2;
+    fill(...noteLabelsColors[i]);
+    rect(x, 630, noteLabelsButtonWidth, 15, 8);
+    fill(23,25,58);
+    textSize(10);
+    text(noteLabelsTypes[i], x + noteLabelsButtonWidth / 2, 630 + 15 / 2);
+  }
+
+  // Show mouse coords so we can see where to put things while we code
   noStroke();
   fill(255);
   textSize(16);
