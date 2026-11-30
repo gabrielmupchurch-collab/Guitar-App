@@ -8,13 +8,19 @@ const stringWeights = [8, 6, 5, 4, 3, 2];
 const stringPitchSemitones = [0, 5, 10, 15, 19, 24];
 // Horizontal pixel positions of the nut and visible fret wires.
 const fretPositions = [50, 190, 320, 435, 545, 650, 745, 840];
+const rootNoteButtonY = 530;
+const rootNoteButtonWidth = 50;
+const rootNoteButtonHeight = 35;
+const scaleButtonY = 580;
+const scaleButtonWidth = 275;
 // The active string index while dragging; -1 means no string is currently grabbed.
 let grabbedString = -1;
+let selectedRootNoteIndex = -1;
+let selectedScaleTypeIndex = -1;
 // The selected open-string and fret pitch, before applying a temporary bend.
 let basePitchSemitones = 0;
 // The smoothed audio playback-rate destination for the current note or bend.
 let targetPlaybackRate = 1;
-
 // Convert a horizontal click position into a fret number.
 // The nut-to-first-fret space is fret 0; each space after a fret wire adds one semitone.
 function fretAtX(x) {
@@ -44,8 +50,37 @@ async function setup() {
   lowESound.mozPreservesPitch = false;
   lowESound.webkitPreservesPitch = false;
 }
-
+// Let user selct a root note
 function mousePressed() {
+  const rootNoteCellWidth = width / 12;
+  for (let i = 0; i < 12; i++) {
+    const x = i * rootNoteCellWidth + (rootNoteCellWidth - rootNoteButtonWidth) / 2;
+    if (
+      mouseX >= x &&
+      mouseX <= x + rootNoteButtonWidth &&
+      mouseY >= rootNoteButtonY &&
+      mouseY <= rootNoteButtonY + rootNoteButtonHeight
+    ) {
+      selectedRootNoteIndex = i;
+      return;
+    }
+  }
+
+  const scaleTypes = ["Major", "Minor"];
+  const scaleCellWidth = width / scaleTypes.length;
+  for (let i = 0; i < scaleTypes.length; i++) {
+    const x = i * scaleCellWidth + (scaleCellWidth - scaleButtonWidth) / 2;
+    if (
+      mouseX >= x &&
+      mouseX <= x + scaleButtonWidth &&
+      mouseY >= scaleButtonY &&
+      mouseY <= scaleButtonY + rootNoteButtonHeight
+    ) {
+      selectedScaleTypeIndex = i;
+      return;
+    }
+  }
+
   // Map the click to the nearest string and ignore clicks outside the strings or canvas.
   const nearestString = Math.round((mouseY - stringYs[0]) / 61);
   const isOnString =
@@ -136,6 +171,31 @@ function draw() {
       }
     }
 
+  if (selectedRootNoteIndex >= 0 && selectedScaleTypeIndex === 0) {
+    fill(255);
+    stroke(23,25,58);
+    strokeWeight(2);
+    const majorScaleIntervals = [-11,-9,-8,-6,-4,-2,-1, 1, 3, 4, 6, 8, 10, 11, 13, 15, 16, 18, 20, 22, 23, 25, 27, 28, 30];
+    for (const row of [
+      { y: 151, fretOffset: 0 },
+      { y: 212, fretOffset: -5 },
+      { y: 274, fretOffset: -10 },
+      { y: 335, fretOffset: -15 },
+      { y: 396, fretOffset: -19 },
+      { y: 458, fretOffset: -24 },
+    ]) {
+      for (const interval of majorScaleIntervals) {
+        const fretPositionIndex = interval + selectedRootNoteIndex + row.fretOffset;
+        if (fretPositionIndex < 0 || fretPositionIndex + 1 >= fretPositions.length) {
+          continue;
+        }
+        const intervalCenterX =
+          (fretPositions[fretPositionIndex] + fretPositions[fretPositionIndex + 1]) / 2;
+        ellipse(intervalCenterX, row.y, 20, 20);
+      }
+    }
+  }
+
   // draw scale selection header
   noStroke();
   fill(255);
@@ -154,29 +214,43 @@ function draw() {
   text("Select Scale:", width / 2, 500);
   // draw root note selection buttons
   fill(255);
-  const rectangleWidth = 50;
-  const rectangleHeight = 35;
+  const rectangleHeight = rootNoteButtonHeight;
   const cellWidth = width / 12;
   const rootNotes = ["E", "F", "F#", "G", "G#", "A", "A#", "B", "C", "C#", "D", "D#"];
   textSize(16);
   textAlign(CENTER, CENTER);
   for (let i = 0; i < 12; i++) {
-    const x = i * cellWidth + (cellWidth - rectangleWidth) / 2;
-    rect(x, 530, rectangleWidth, rectangleHeight, 8);
+    const x = i * cellWidth + (cellWidth - rootNoteButtonWidth) / 2;
+    rect(x, rootNoteButtonY, rootNoteButtonWidth, rectangleHeight, 8);
     fill(156,69,50);
-    text(rootNotes[i], x + rectangleWidth / 2, 530 + rectangleHeight / 2);
+    text(rootNotes[i], x + rootNoteButtonWidth / 2, rootNoteButtonY + rectangleHeight / 2);
     fill(255);
+    if (i === selectedRootNoteIndex) {
+      noFill();
+      stroke(23,25,58);
+      strokeWeight(3);
+      rect(x, rootNoteButtonY, rootNoteButtonWidth, rectangleHeight, 8);
+      noStroke();
+      fill(255);
+    }
   }
   //draw scale type selection buttons
   const scaleTypes = ["Major", "Minor"];
   const scaleCellWidth = width / scaleTypes.length;
-  const scaleButtonWidth = 275;
   for (let i = 0; i < scaleTypes.length; i++) {
     const x = i * scaleCellWidth + (scaleCellWidth - scaleButtonWidth) / 2;
-    rect(x, 580, scaleButtonWidth, rectangleHeight, 8);
+    rect(x, scaleButtonY, scaleButtonWidth, rectangleHeight, 8);
     fill(156,69,50);
-    text(scaleTypes[i], x + scaleButtonWidth / 2, 580 + rectangleHeight / 2);
+    text(scaleTypes[i], x + scaleButtonWidth / 2, scaleButtonY + rectangleHeight / 2);
     fill(255);
+    if (i === selectedScaleTypeIndex) {
+      noFill();
+      stroke(23,25,58);
+      strokeWeight(3);
+      rect(x, scaleButtonY, scaleButtonWidth, rectangleHeight, 8);
+      noStroke();
+      fill(255);
+    }
   }
 
   // Draw key for color coded notes
@@ -200,11 +274,10 @@ function draw() {
     textSize(10);
     text(noteLabelsTypes[i], x + noteLabelsButtonWidth / 2, 630 + 15 / 2);
   }
-
   // Show mouse coords so we can see where to put things while we code
   noStroke();
   fill(255);
   textSize(16);
   textAlign(LEFT, BASELINE);
-  text(`x: ${Math.round(mouseX)}, y: ${Math.round(mouseY)}`, 12, 24);
+  text(`x: {Math.round(mouseX)}, y: ${Math.round(mouseY)}`, 12, 24);
 }
